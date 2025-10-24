@@ -3,6 +3,7 @@ RegisterNetEvent("smzi_skinmanager:server:saveSkin", function(skin)
     assert(next(skin), "SaveSkin - skin is empty!")
 
     local _source <const> = source
+    SaveSkin(_source, skin)
 end)
 
 function SaveSkin(src, skin)
@@ -37,14 +38,61 @@ function SaveSkin(src, skin)
         end)
 
         return
-    end
-
-    MySQL.update("UPDATE `users` SET `skin` = ? WHERE `source` = ?", {
-        json.encode(skin), src
-    }, function(affectedRow)
-        if affectedRow then 
-            sendDebugMessage("debug", "Skin correctly updated")
-        end
-    end)
+    else 
+         MySQL.update("UPDATE `users` SET `skin` = ? WHERE `source` = ?", {
+            json.encode(skin), src
+        }, function(affectedRow)
+            if affectedRow then 
+                sendDebugMessage("debug", "Skin correctly updated")
+            end
+        end)
+    end  
 end
+
+function LoadSkin(source)
+    assert(math.type(source) == "integer", "LoadSkin - source must be an integer!")
+
+     if GetResourceState('es_extended') == 'started' then
+        local ESX <const> = exports["es_extended"]:getSharedObject()
+        local xPlayer <const> = ESX.GetPlayerFromId(source)
+        local identifier <const> = xPlayer.getIdentifier()
+
+        MySQL.query("SELECT `skin` FROM `users` WHERE `identifier` = ?", {
+            identifier
+        }, function(response)
+            if response and response[1] then 
+                sendDebugMessage("debug", string.format("Skin for player with identifier %s: %s", identifier, response[1]))
+                TriggerClientEvent("smzi_skinmanager:client:loadSkin", source, response[1])
+            end
+        end)
+        
+    elseif GetResourceState('qbcore') == 'started' then
+        local QBCore <const> = exports['qb-core']:GetCoreObject()
+        local player <const> =  QBCore.Functions.GetPlayer(source)
+        local citizenId <const> = player.citizenid
+
+        MySQL.query("SELECT `skin` FROM `playerskins` WHERE `citizenid` = ?", {
+            citizenId
+        }, function(response)
+            if response and response[1] then 
+                sendDebugMessage("debug", string.format("Skin for player with citizenid %s: %s", citizenId, response[1]))
+                TriggerClientEvent("smzi_skinmanager:client:loadSkin", source, response[1])
+            end
+        end)
+    else 
+        MySQL.query("SELECT `skin` FROM `users` WHERE `source` = ?", {
+            source
+        }, function(response)
+            if response and response[1] then 
+                sendDebugMessage("debug", string.format("Skin for player with id %s: %s", source, response[1]))
+                TriggerClientEvent("smzi_skinmanager:client:loadSkin", source, response[1])
+            end
+        end)
+    end
+end
+
+exports("loadSkin", function(source)
+    LoadSkin(source)
+end)
+
 

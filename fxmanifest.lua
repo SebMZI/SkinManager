@@ -7,15 +7,22 @@ description 'Skin Manager for ESX, QBCore, Custom'
 version '1.0.0'
 
 shared_scripts {
+    "shared/utils.lua",
     "config.lua",
     "locales/*.lua",
-    "shared/utils.lua",
 }
 
-client_script "client/main.lua",
+client_script "client/main.lua"
 
 server_scripts {
     "@oxmysql/lib/MySQL.lua",
     "server/main.lua"
 }
 
+escrow_ignore {
+    "client/main.lua",
+    "server/main.lua",
+    "shared/utils.lua",
+    "config.lua",
+    "locales/*.lua"
+}

@@ -1,4 +1,5 @@
 locales["fr"] = {
+    ["sex"] = "Sexe",
     -- Génétique
     ["mom"] = "Mère",
     ["dad"] = "Père",

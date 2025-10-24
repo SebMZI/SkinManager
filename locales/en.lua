@@ -1,4 +1,5 @@
 locales["en"] = {
+    ["sex"] = "Sex",
     -- Genetic
     ["mom"] = "Mother",
     ["dad"] = "Father",

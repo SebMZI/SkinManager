@@ -16,7 +16,7 @@ end
 
 --- @param messageType string
 --- @param message string
-function sendDebugMessage(messageType, message) petite pte
+function sendDebugMessage(messageType, message)
     if messageType == 'debug' then
         if not Config.debug then return end
         print(string.format("^3[DEBUG] ^7%s", message))
